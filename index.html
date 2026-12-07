@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Mon Hub</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Mon Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--line:#2a2e38;--txt:#eef0f4;--mute:#8b91a0;--acc:#6e8bff;--danger:#ff5d6c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 110px)}
+header{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+header h1{flex:1;margin:0;font-size:24px;letter-spacing:-.02em}
+.ib{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:18px}
+.ib.on{background:var(--acc);border-color:var(--acc)}
+#q{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px;margin-bottom:20px;outline:none}
+#q:focus{border-color:var(--acc)}
+#warn{background:#3a2a12;border:1px solid #7a5418;color:#ffd48a;padding:10px 12px;border-radius:12px;font-size:14px;margin-bottom:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:20px 10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:var(--txt);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tile:active .icon{transform:scale(.93)}
+.icon{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;overflow:hidden;transition:transform .12s;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.icon.emoji{font-size:32px}
+.icon.letter{font-size:28px;font-weight:700}
+.icon img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.icon img.fav{width:58%;height:58%;object-fit:contain}
+.label{font-size:12.5px;text-align:center;line-height:1.2;max-width:84px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.edit .tile .icon{animation:wig .35s ease-in-out infinite alternate}
+@keyframes wig{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.mv{position:absolute;top:-8px;left:0;right:0;display:flex;justify-content:space-between;pointer-events:none}
+.mv button{pointer-events:auto;width:26px;height:26px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:12px}
+#empty{text-align:center;color:var(--mute);margin-top:70px;line-height:1.6}
+#empty b{display:block;color:var(--txt);font-size:18px;margin-bottom:6px}
+#fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:60px;height:60px;border-radius:20px;border:0;background:var(--acc);color:#fff;font-size:32px;box-shadow:0 8px 24px rgba(110,139,255,.45)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:10}
+.panel{width:100%;max-height:92vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px)}
+.panel h2{margin:0 0 14px;font-size:19px}
+.preview{display:flex;justify-content:center;margin-bottom:14px}
+.preview .icon{width:76px;height:76px;border-radius:22px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:12px}
+label input,.emo input{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;outline:none}
+input:focus{border-color:var(--acc)}
+.seg{display:flex;gap:6px;margin:6px 0 12px}
+.seg button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:14px}
+.seg button.on{background:var(--acc);border-color:var(--acc)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 18px}
+.sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.sw button.on{border-color:#fff}
+.row{display:flex;gap:8px}
+.row button,.btn{flex:1;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px}
+.primary{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600}
+.danger{color:var(--danger)!important}
+.stack{display:flex;flex-direction:column;gap:10px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:88vw;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mon Hub</h1>
+  <button class="ib" id="btnEdit" aria-label="Modifier">✎</button>
+  <button class="ib" id="btnMenu" aria-label="Sauvegarde">⚙</button>
+</header>
+<div id="warn" hidden>Le stockage du navigateur est indisponible : tes sites ne seront pas conservés. Ouvre le hub dans Safari ou Chrome (pas en navigation privée).</div>
+<input id="q" type="search" placeholder="Rechercher un site…" autocomplete="off">
+<main id="grid"></main>
+<div id="empty" hidden><b>Aucun site pour l'instant</b>Appuie sur le bouton + pour ajouter ton premier site.</div>
+<button id="fab" aria-label="Ajouter">+</button>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel">
+    <h2 id="sheetTitle">Ajouter un site</h2>
+    <div class="preview" id="preview"></div>
+    <label>Adresse du site<input id="fUrl" type="url" inputmode="url" placeholder="exemple.com" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Nom affiché<input id="fName" type="text" placeholder="Mon site" maxlength="40"></label>
+    <div class="seg" id="seg">
+      <button data-t="favicon">Auto</button>
+      <button data-t="emoji">Emoji</button>
+      <button data-t="image">Image</button>
+    </div>
+    <div id="pFav"><p class="hint">Utilise l'icône officielle du site (nécessite internet). Si elle est indisponible, la première lettre du nom s'affiche.</p></div>
+    <div id="pEmoji" hidden class="emo">
+      <input id="fEmoji" type="text" placeholder="Tape ou colle un emoji" maxlength="8">
+      <div class="chips" id="chips"></div>
+      <div style="height:12px"></div>
+    </div>
+    <div id="pImage" hidden>
+      <button class="btn" id="btnPick" style="width:100%;margin-bottom:12px">Choisir une image dans la galerie</button>
+      <input type="file" id="fFile" accept="image/*" hidden>
+    </div>
+    <label style="margin-bottom:6px">Couleur de fond</label>
+    <div class="sw" id="sw"></div>
+    <div class="row">
+      <button id="bDel" class="danger" hidden>Supprimer</button>
+      <button id="bCancel">Annuler</button>
+      <button id="bOk" class="primary">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="menu" hidden>
+  <div class="panel">
+    <h2>Sauvegarde</h2>
+    <p class="hint">Tes sites sont stockés dans le navigateur de ce téléphone. Exporte une sauvegarde de temps en temps pour ne rien perdre si les données du navigateur sont effacées.</p>
+    <div class="stack">
+      <button class="btn" id="bExport">Exporter mes sites (fichier)</button>
+      <button class="btn" id="bImport">Importer une sauvegarde</button>
+      <input type="file" id="fImport" accept=".json,application/json" hidden>
+      <button class="btn" id="bClose">Fermer</button>
+    </div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+(()=>{
+const KEY='hub.sites.v1';
+const COLORS=['#2b2f3a','#e5484d','#f76b15','#f5b301','#30a46c','#12a594','#0091ff','#6e56cf','#d6409f','#8d8d8d'];
+const EMOJIS=['🌐','▶️','🎮','🛒','📰','💬','🎵','📧','💰','📚','☁️','🔧'];
+const $=s=>document.querySelector(s);
+let storageOk=true, sites=load(), edit=false, q='', draft=null, nameTouched=false;
+
+function load(){
+  try{localStorage.setItem('hub.test','1');localStorage.removeItem('hub.test');
+    const r=localStorage.getItem(KEY);const a=r?JSON.parse(r):[];return Array.isArray(a)?a:[];
+  }catch(e){storageOk=false;return[]}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(sites))}
+  catch(e){storageOk=false;$('#warn').hidden=false;toast('Impossible de sauvegarder (stockage plein ou bloqué)')}
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function normUrl(v){
+  v=(v||'').trim();if(!v)return'';
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(v))v='https://'+v;
+  try{const u=new URL(v);return/^https?:$/.test(u.protocol)?u.href:''}catch(e){return''}
+}
+function host(u){try{return new URL(normUrl(u)).hostname.replace(/^www\./,'')}catch(e){return''}}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2600)}
+
+function iconEl(s){
+  const d=document.createElement('div');d.className='icon';d.style.background=s.color||COLORS[0];
+  const ic=s.icon||{};
+  const letter=()=>{d.textContent='';d.className='icon letter';d.textContent=(s.name||'?').trim().charAt(0).toUpperCase()||'?'};
+  if(ic.type==='emoji'&&ic.value){d.classList.add('emoji');d.textContent=ic.value}
+  else if(ic.type==='image'&&ic.value){const i=new Image();i.src=ic.value;i.alt='';d.appendChild(i)}
+  else if(ic.type==='favicon'&&host(s.url)){
+    const i=new Image();i.className='fav';i.alt='';
+    i.onerror=letter;
+    i.src='https://www.google.com/s2/favicons?domain='+encodeURIComponent(host(s.url))+'&sz=128';
+    d.appendChild(i);
+  }else letter();
+  return d;
+}
+
+function render(){
+  const g=$('#grid');g.textContent='';g.classList.toggle('edit',edit);
+  $('#btnEdit').classList.toggle('on',edit);
+  $('#empty').hidden=sites.length>0;
+  const list=sites.filter(s=>(s.name+' '+s.url).toLowerCase().includes(q));
+  list.forEach(s=>{
+    const a=document.createElement('a');a.className='tile';a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
+    a.appendChild(iconEl(s));
+    const l=document.createElement('span');l.className='label';l.textContent=s.name;a.appendChild(l);
+    if(edit&&!q){
+      const mv=document.createElement('div');mv.className='mv';
+      [['◀',-1],['▶',1]].forEach(([t,dir])=>{
+        const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',dir<0?'Déplacer à gauche':'Déplacer à droite');
+        b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();move(s.id,dir)});
+        mv.appendChild(b);
+      });
+      a.appendChild(mv);
+    }
+    let timer=null,lp=false;
+    const clear=()=>clearTimeout(timer);
+    a.addEventListener('pointerdown',()=>{lp=false;timer=setTimeout(()=>{lp=true;openSheet(s)},550)});
+    ['pointerup','pointerleave','pointermove','pointercancel'].forEach(ev=>a.addEventListener(ev,clear));
+    a.addEventListener('contextmenu',e=>e.preventDefault());
+    a.addEventListener('click',e=>{
+      if(lp){e.preventDefault();lp=false;return}
+      if(edit){e.preventDefault();openSheet(s)}
+    });
+    g.appendChild(a);
+  });
+}
+function move(id,dir){
+  const i=sites.findIndex(s=>s.id===id),j=i+dir;
+  if(i<0||j<0||j>=sites.length)return;
+  [sites[i],sites[j]]=[sites[j],sites[i]];save();render();
+}
+
+/* ---------- formulaire ---------- */
+function draftSite(){
+  const t=draft.type;
+  return{name:draft.name||'?',url:draft.url,color:draft.color,
+    icon:{type:t,value:t==='emoji'?draft.emoji:t==='image'?draft.image:''}};
+}
+function updatePreview(){
+  const p=$('#preview');p.textContent='';p.appendChild(iconEl(draftSite()));
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===draft.type));
+  $('#pFav').hidden=draft.type!=='favicon';
+  $('#pEmoji').hidden=draft.type!=='emoji';
+  $('#pImage').hidden=draft.type!=='image';
+  document.querySelectorAll('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.c===draft.color));
+}
+function openSheet(s){
+  nameTouched=!!s;
+  draft=s?{id:s.id,name:s.name,url:s.url,type:s.icon?.type||'favicon',emoji:s.icon?.type==='emoji'?s.icon.value:'',image:s.icon?.type==='image'?s.icon.value:'',color:s.color||COLORS[0]}
+          :{id:null,name:'',url:'',type:'favicon',emoji:'',image:'',color:COLORS[0]};
+  $('#sheetTitle').textContent=s?'Modifier le site':'Ajouter un site';
+  $('#fUrl').value=draft.url;$('#fName').value=draft.name;$('#fEmoji').value=draft.emoji;
+  $('#bDel').hidden=!s;
+  $('#sheet').hidden=false;updatePreview();
+}
+function closeSheet(){$('#sheet').hidden=true;draft=null}
+
+$('#fUrl').addEventListener('input',e=>{
+  draft.url=e.target.value;
+  if(!nameTouched){const h=host(e.target.value);const n=h?h.split('.')[0]:'';draft.name=n?n.charAt(0).toUpperCase()+n.slice(1):'';$('#fName').value=draft.name}
+  updatePreview();
+});
+$('#fName').addEventListener('input',e=>{nameTouched=true;draft.name=e.target.value;updatePreview()});
+$('#fEmoji').addEventListener('input',e=>{draft.emoji=e.target.value.trim();updatePreview()});
+document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click',()=>{draft.type=b.dataset.t;updatePreview()}));
+EMOJIS.forEach(em=>{const b=document.createElement('button');b.textContent=em;b.addEventListener('click',()=>{draft.emoji=em;$('#fEmoji').value=em;updatePreview()});$('#chips').appendChild(b)});
+COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.dataset.c=c;b.setAttribute('aria-label',c);b.addEventListener('click',()=>{draft.color=c;updatePreview()});$('#sw').appendChild(b)});
+$('#btnPick').addEventListener('click',()=>$('#fFile').click());
+$('#fFile').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{
+    const c=document.createElement('canvas');c.width=c.height=128;
+    const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,128,128);
+    draft.image=c.toDataURL('image/png');updatePreview();
+  };im.onerror=()=>toast('Image illisible');im.src=r.result};
+  r.readAsDataURL(f);
+});
+$('#bOk').addEventListener('click',()=>{
+  const url=normUrl(draft.url);
+  if(!url){toast('Adresse invalide');return}
+  const name=(draft.name||'').trim()||host(url);
+  const icon={type:draft.type,value:draft.type==='emoji'?draft.emoji:draft.type==='image'?draft.image:''};
+  if((icon.type==='emoji'||icon.type==='image')&&!icon.value){toast(icon.type==='emoji'?'Choisis un emoji':'Choisis une image');return}
+  const obj={id:draft.id||uid(),name,url,icon,color:draft.color};
+  if(draft.id){const i=sites.findIndex(s=>s.id===draft.id);if(i>=0)sites[i]=obj}else sites.push(obj);
+  save();closeSheet();render();
+});
+$('#bDel').addEventListener('click',()=>{
+  if(!confirm('Supprimer ce site du hub ?'))return;
+  sites=sites.filter(s=>s.id!==draft.id);save();closeSheet();render();
+});
+$('#bCancel').addEventListener('click',closeSheet);
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+
+/* ---------- barre / menu ---------- */
+$('#fab').addEventListener('click',()=>openSheet(null));
+$('#btnEdit').addEventListener('click',()=>{edit=!edit;render();if(edit)toast('Mode modification : touche un site pour l\'éditer')});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('#btnMenu').addEventListener('click',()=>$('#menu').hidden=false);
+$('#bClose').addEventListener('click',()=>$('#menu').hidden=true);
+$('#menu').addEventListener('click',e=>{if(e.target.id==='menu')$('#menu').hidden=true});
+$('#bExport').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify({app:'mon-hub',version:1,sites},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hub-sauvegarde.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('Sauvegarde exportée');
+});
+$('#bImport').addEventListener('click',()=>$('#fImport').click());
+$('#fImport').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);const arr=Array.isArray(data)?data:data.sites;
+      if(!Array.isArray(arr))throw 0;
+      const clean=arr.map(s=>{
+        const url=normUrl(s&&s.url);if(!url)return null;
+        const t=['emoji','image','favicon'].includes(s.icon?.type)?s.icon.type:'favicon';
+        return{id:uid(),name:String(s.name||host(url)).slice(0,40),url,
+          icon:{type:t,value:t==='favicon'?'':String(s.icon?.value||'')},
+          color:COLORS.includes(s.color)?s.color:COLORS[0]};
+      }).filter(Boolean);
+      const replace=confirm('OK = remplacer ma liste actuelle par la sauvegarde.\nAnnuler = ajouter les sites de la sauvegarde à ma liste.');
+      if(replace)sites=clean;else{const have=new Set(sites.map(s=>s.url));clean.forEach(s=>{if(!have.has(s.url))sites.push(s)})}
+      save();render();$('#menu').hidden=true;toast(clean.length+' site(s) importé(s)');
+    }catch(err){toast('Fichier de sauvegarde invalide')}
+  };
+  r.readAsText(f);
+});
+
+$('#warn').hidden=storageOk;
+render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+})();
+</script>
+</body>
+</html>
